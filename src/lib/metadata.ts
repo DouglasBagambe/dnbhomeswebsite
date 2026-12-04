@@ -15,8 +15,8 @@ export function pageMetadata(
     description,
     alternates: { canonical },
     robots: noIndex ? { index: false, follow: true } : undefined,
-    openGraph: { title, description, url: canonical, siteName: "Homes", type: "website" },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { title, description, url: canonical, siteName: "Homes", type: "website", images: [{ url: "/brand/homes-open-graph.png", width: 1200, height: 630, alt: "Homes property discovery" }] },
+    twitter: { card: "summary_large_image", title, description, images: ["/brand/homes-open-graph.png"] },
   };
 }
 
