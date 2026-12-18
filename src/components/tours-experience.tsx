@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, Bath, BedDouble, ChevronLeft, ChevronRight, Clapperboard, MapPin, Share2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Bath, BedDouble, ChevronLeft, ChevronRight, Clapperboard, MapPin, Pause, Share2, X } from "lucide-react";
 import { Brand } from "./brand";
 import { BrandLoading } from "./brand-loading";
 import { FavoriteButton } from "./favorite-button";
@@ -91,6 +91,16 @@ export function ToursExperience({ initial, area, district, failed }: { initial: 
     catch (cause) { if (!(cause instanceof DOMException && cause.name === "AbortError")) setNotice("Sharing unavailable. Open the property to copy its address."); }
     finally { setCovered(false); }
   }
+  // Photo posts play like TikTok photo mode: each photo holds, pans, then moves on.
+  const photoKey = property ? `${property._id}:${mediaIndex}` : "";
+  const [pausedKey, setPausedKey] = useState("");
+  const onPhoto = current?.type === "image", photoPaused = pausedKey === photoKey;
+  useEffect(() => {
+    if (!property || !onPhoto || covered || photoPaused || media.length < 2) return;
+    const id = property._id, next = (mediaIndex + 1) % media.length;
+    const timer = window.setTimeout(() => setState(s => ({ ...s, mediaPositions: { ...s.mediaPositions, [id]: next } })), PHOTO_MS);
+    return () => window.clearTimeout(timer);
+  }, [property, onPhoto, covered, photoPaused, mediaIndex, media.length]);
   const label = property ? availabilityLabel(property) : undefined;
   return <section className="tours-shell" aria-label="Property Reels">
     <header className="tours-topbar"><div className="tours-identity"><Brand /><span className="tours-divider" /><h1>Reels</h1></div>
@@ -98,7 +108,7 @@ export function ToursExperience({ initial, area, district, failed }: { initial: 
       <Link className="tours-close" href="/discover" aria-label="Close Reels and discover homes" onClick={() => setCovered(true)}><X size={21} /><span>Close</span></Link>
     </header>
     <div className="tour-workspace">
-      <aside className="tours-intro"><span className="eyebrow">A closer look</span><h2>Find a place.<br />Feel at home.</h2><p>Watch property videos, then explore the details that matter.</p><Link href="/discover"><ArrowLeft size={16} />Back to Discover</Link><div className="tours-key-guide"><span><kbd>↑</kbd><kbd>↓</kbd> Move between homes</span><span><kbd>←</kbd><kbd>→</kbd> Explore each home’s media</span><span>Scroll, swipe or use the arrows.</span></div></aside>
+      <aside className="tours-intro"><span className="eyebrow">A closer look</span><h2>Find a place.<br />Feel at home.</h2><p>Watch homes come to life, then explore the details that matter.</p><Link href="/discover"><ArrowLeft size={16} />Back to Discover</Link><div className="tours-key-guide"><span><kbd>↑</kbd><kbd>↓</kbd> Move between homes</span><span><kbd>←</kbd><kbd>→</kbd> Explore each home’s media</span><span>Scroll, swipe or use the arrows.</span></div></aside>
       <article ref={stage} className="tour-stage" tabIndex={0} aria-label="Reels viewer" aria-describedby="tour-instructions"
         onPointerDown={event => { if (covered || !event.isPrimary || event.clientX < 20 || event.clientX > innerWidth - 20 || (event.target as HTMLElement).closest("button:not(.tour-tap-surface),a,input,select")) return; pointer.current = { x: event.clientX, y: event.clientY }; }}
         onPointerMove={event => { const start = pointer.current; if (!start) return; const x = Math.abs(event.clientX - start.x), y = Math.abs(event.clientY - start.y); if (!start.axis && Math.max(x, y) > 12) start.axis = x > y * 1.2 ? "x" : y > x * 1.2 ? "y" : undefined; if (start.axis) { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); } }}
@@ -109,17 +119,18 @@ export function ToursExperience({ initial, area, district, failed }: { initial: 
         {property && current ? <>
           {cover && <div className="tour-backdrop" aria-hidden="true"><PropertyImage src={cover} alt="" fill sizes="160px" /></div>}
           <div className="tour-shade" />
-          {current.type === "video" ? <TourPlayer key={`${property._id}:${current.url}`} media={current} poster={cover} active={!covered} muted={muted} onMute={() => setMuted(m => !m)} /> : <TourPhoto key={current.url} url={current.url} alt={current.alt || property.title} />}
+          {current.type === "video" ? <TourPlayer key={`${property._id}:${current.url}`} media={current} poster={cover} active={!covered} muted={muted} onMute={() => setMuted(m => !m)} /> : <TourPhoto key={photoKey} url={current.url} alt={current.alt || property.title} reverse={mediaIndex % 2 === 1} paused={photoPaused || covered} onToggle={() => setPausedKey(k => k === photoKey ? "" : photoKey)} />}
+          {media.length > 1 && <div className="tour-segments" aria-hidden="true">{media.map((item, i) => <span key={item.url} className={i < mediaIndex || (i === mediaIndex && !onPhoto) ? "done" : i === mediaIndex ? `now${photoPaused || covered ? " paused" : ""}` : ""}><i key={i === mediaIndex ? photoKey : undefined} /></span>)}</div>}
           <div className="tour-media-count"><Clapperboard size={14} /><span>{current.type === "video" ? "Video" : "Photo"} {mediaIndex + 1} / {media.length}</span></div>
           {media.length > 1 && <div className="tour-media-arrows"><button aria-label="Previous property media" disabled={mediaIndex === 0} onClick={() => mediaStep(-1)}><ChevronLeft /></button><button aria-label="Next property media" disabled={mediaIndex === media.length - 1} onClick={() => mediaStep(1)}><ChevronRight /></button></div>}
           <div className="tour-caption"><div className="tour-labels"><span>{property.purpose === "sale" ? "For sale" : property.purpose === "short_stay" ? "Short stay" : "For rent"}</span>{label && <span className="tour-availability">{label}</span>}{property.verificationStatus === "verified" && <span>Verified</span>}</div><p className="tour-price">{formatPrice(property.price)}</p><h2>{property.title}</h2><p className="tour-place"><MapPin size={14} />{locationLabel(property)}</p><div className="tour-facts">{property.bedrooms ? <span><BedDouble size={15} />{property.bedrooms} beds</span> : null}{property.bathrooms ? <span><Bath size={15} />{property.bathrooms} baths</span> : null}</div><Link className="tour-details" href={href} onClick={() => setCovered(true)}>Explore this home<ChevronRight size={17} /></Link></div>
           <div className="tour-action-rail"><div><FavoriteButton id={property._id} /><span>Save</span></div><div><button onClick={() => void share()} aria-label="Share property"><Share2 size={20} /></button><span>Share</span></div></div>
-        </> : <div className="tour-empty"><Clapperboard size={32} /><h2>{busy ? "" : error ? "Let’s try that again." : state.data.length ? "You’re all caught up." : "A closer look is coming."}</h2>{busy ? <BrandLoading label="Finding property videos" /> : <><p>{error || (state.nextPage !== null ? "There may be more videos further in the collection." : state.data.length ? "Try another location, or return to a home you liked." : "No property videos here just yet. You can still explore homes in Discover.")}</p>{state.nextPage !== null && <button onClick={() => void more()}>{error ? "Try again" : "Continue exploring"}</button>}<Link href="/discover">Explore homes<ChevronRight size={16} /></Link></>}</div>}
+        </> : <div className="tour-empty"><Clapperboard size={32} /><h2>{busy ? "" : error ? "Let’s try that again." : state.data.length ? "You’re all caught up." : "A closer look is coming."}</h2>{busy ? <BrandLoading label="Finding homes to show you" /> : <><p>{error || (state.nextPage !== null ? "There may be more homes further in the collection." : state.data.length ? "Try another location, or return to a home you liked." : "No homes here just yet. You can still explore homes in Discover.")}</p>{state.nextPage !== null && <button onClick={() => void more()}>{error ? "Try again" : "Continue exploring"}</button>}<Link href="/discover">Explore homes<ChevronRight size={16} /></Link></>}</div>}
         <div className="tour-property-arrows"><button aria-label="Previous property reel" disabled={state.index === 0} onClick={() => propertyStep(-1)}><ArrowUp /></button><button aria-label="Next property reel" disabled={state.index >= state.data.length} onClick={() => propertyStep(1)}><ArrowDown /></button></div>
         {property && error && <div className="tour-feed-error" role="status">{error}<button onClick={() => void more()}>Retry</button></div>}
         {notice && <p className="tour-notice" role="status">{notice}</p>}
       </article>
-      <aside className="tours-side-note"><Clapperboard size={23} /><p>A home has<br />more to show.</p><span>Videos first.<br />Photos a swipe away.</span><span className="tours-position" aria-live="polite">{property ? `Home ${state.index + 1}` : "Reels"}</span></aside>
+      <aside className="tours-side-note"><Clapperboard size={23} /><p>A home has<br />more to show.</p><span>Videos and photos.<br />Tap a photo to pause.</span><span className="tours-position" aria-live="polite">{property ? `Home ${state.index + 1}` : "Reels"}</span></aside>
     </div>
     <dialog ref={dialog} className="tour-location-dialog" onCancel={event => { event.preventDefault(); closeLocation(); }} onClick={event => { if (event.target === event.currentTarget) { const rect = event.currentTarget.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeLocation(); } }} aria-labelledby="tour-location-title">
       <div className="tour-location-heading"><h2 id="tour-location-title">Where shall we explore?</h2><button aria-label="Close location selector" onClick={closeLocation}><X size={21} /></button></div>
@@ -131,6 +142,10 @@ export function ToursExperience({ initial, area, district, failed }: { initial: 
     </dialog>
   </section>;
 }
-function TourPhoto({ url, alt }: { url: string; alt: string }) {
-  return <div className="tour-photo"><PropertyImage src={url} alt={alt} fill sizes="(max-width: 700px) 100vw, 480px" priority /></div>;
+const PHOTO_MS = 4500;
+function TourPhoto({ url, alt, reverse, paused, onToggle }: { url: string; alt: string; reverse: boolean; paused: boolean; onToggle: () => void }) {
+  return <div className={`tour-photo kenburns${reverse ? " reverse" : ""}${paused ? " paused" : ""}`}>
+    <PropertyImage src={url} alt={alt} fill sizes="(max-width: 700px) 100vw, 480px" priority />
+    <button className="tour-tap-surface" aria-label={paused ? "Play photos" : "Pause photos"} onClick={onToggle}>{paused && <span><Pause size={30} /></span>}</button>
+  </div>;
 }

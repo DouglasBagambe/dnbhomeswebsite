@@ -812,7 +812,7 @@ html[data-resolved-theme="dark"] .brand-motion .motion-on-dark { display:block; 
 .tour-playback button { min-width:40px; min-height:44px; padding:8px; border:0; background:none; color:white; display:grid; place-items:center; }
 .tour-playback input { min-width:0; flex:1; height:32px; accent-color:#fff; cursor:pointer; }
 .tour-playback > span { font-size:.6rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.tour-media-count { position:absolute; top:18px; left:18px; display:flex; align-items:center; gap:6px; font-size:.7rem; background:#0006; padding:6px 10px; border-radius:100px; pointer-events:none; }
+.tour-media-count { position:absolute; top:26px; left:18px; display:flex; align-items:center; gap:6px; font-size:.7rem; background:#0006; padding:6px 10px; border-radius:100px; pointer-events:none; }
 .tour-media-arrows { position:absolute; top:43%; inset-inline:10px; display:flex; justify-content:space-between; pointer-events:none; }
 .tour-media-arrows button,.tour-property-arrows button,.tour-action-rail button { display:grid; place-items:center; background:#10171355; color:#fff; border:1px solid #ffffff25; border-radius:100%; width:44px; height:44px; padding:0; pointer-events:auto; backdrop-filter:blur(8px); }
 .tour-stage button:disabled { opacity:.25; cursor:default; }
@@ -952,3 +952,21 @@ html[data-resolved-theme="dark"] .brand-motion .motion-on-dark { display:block; 
 .download-visual::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(11 26 22 / .85)); }
 .download-visual figcaption { z-index: 1; position: absolute; left: 24px; right: 24px; bottom: 24px; color: #F6F2EA; font-family: var(--font-display); font-size: 1.6rem; line-height: 1.2; }
 @media (max-width: 860px) { .download-hero { grid-template-columns: 1fr; } .download-visual { aspect-ratio: 16 / 10; } }
+
+/* Reels photo posts: story-style progress and a slow pan across each photo. */
+.tour-segments { position:absolute; z-index:3; top:12px; left:14px; right:14px; display:flex; gap:4px; pointer-events:none; }
+.tour-segments span { flex:1; height:2.5px; border-radius:2px; overflow:hidden; background:#ffffff47; }
+.tour-segments i { display:block; width:0; height:100%; background:#fff; }
+.tour-segments .done i { width:100%; }
+.tour-segments .now i { animation:tour-segment 4.5s linear forwards; }
+.tour-segments .paused i { animation-play-state:paused; }
+@keyframes tour-segment { to { width:100%; } }
+.tour-photo.kenburns img { object-fit:cover; animation:tour-pan 4.5s ease-in-out forwards; will-change:transform; }
+.tour-photo.kenburns.reverse img { animation-name:tour-pan-reverse; }
+.tour-photo.kenburns.paused img { animation-play-state:paused; }
+@keyframes tour-pan { from { transform:scale(1.03); object-position:0% 50%; } to { transform:scale(1.09); object-position:100% 50%; } }
+@keyframes tour-pan-reverse { from { transform:scale(1.03); object-position:100% 50%; } to { transform:scale(1.09); object-position:0% 50%; } }
+@media (prefers-reduced-motion: reduce) {
+  .tour-photo.kenburns img { animation:none; object-position:50% 50%; }
+  .tour-segments .now i { animation:none; width:100%; }
+}
