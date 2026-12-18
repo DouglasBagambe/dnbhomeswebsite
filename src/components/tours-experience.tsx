@@ -67,6 +67,9 @@ export function ToursExperience({ initial, area, district, failed }: { initial: 
   });
   useEffect(() => { const handler = (event: KeyboardEvent) => keyboard(event); document.addEventListener("keydown", handler); return () => document.removeEventListener("keydown", handler); }, []);
   function propertyStep(direction: number) { setNotice(""); setState(s => ({ ...s, index: Math.max(0, Math.min(s.data.length, s.index + direction)) })); }
+  const videoCount = media.filter(m => m.type === "video").length;
+  // Homes with several clips play them back to back, then start over.
+  function nextClip() { if (property) setState(s => ({ ...s, mediaPositions: { ...s.mediaPositions, [property._id]: mediaIndex + 1 < videoCount ? mediaIndex + 1 : 0 } })); }
   function mediaStep(direction: number) { if (property) setState(s => ({ ...s, mediaPositions: { ...s.mediaPositions, [property._id]: Math.max(0, Math.min(media.length - 1, mediaIndex + direction)) } })); }
   const wheelStep = useEffectEvent((event: WheelEvent) => {
     if (covered || Math.abs(event.deltaX) > Math.abs(event.deltaY) || (event.target as HTMLElement).closest("input, select, textarea")) return;
@@ -119,7 +122,7 @@ export function ToursExperience({ initial, area, district, failed }: { initial: 
         {property && current ? <>
           {cover && <div className="tour-backdrop" aria-hidden="true"><PropertyImage src={cover} alt="" fill sizes="160px" /></div>}
           <div className="tour-shade" />
-          {current.type === "video" ? <TourPlayer key={`${property._id}:${current.url}`} media={current} poster={cover} active={!covered} muted={muted} onMute={() => setMuted(m => !m)} /> : <TourPhoto key={photoKey} url={current.url} alt={current.alt || property.title} reverse={mediaIndex % 2 === 1} paused={photoPaused || covered} onToggle={() => setPausedKey(k => k === photoKey ? "" : photoKey)} />}
+          {current.type === "video" ? <TourPlayer key={`${property._id}:${current.url}`} media={current} poster={cover} active={!covered} muted={muted} onMute={() => setMuted(m => !m)} onEnded={videoCount > 1 ? nextClip : undefined} /> : <TourPhoto key={photoKey} url={current.url} alt={current.alt || property.title} reverse={mediaIndex % 2 === 1} paused={photoPaused || covered} onToggle={() => setPausedKey(k => k === photoKey ? "" : photoKey)} />}
           {media.length > 1 && <div className="tour-segments" aria-hidden="true">{media.map((item, i) => <span key={item.url} className={i < mediaIndex || (i === mediaIndex && !onPhoto) ? "done" : i === mediaIndex ? `now${photoPaused || covered ? " paused" : ""}` : ""}><i key={i === mediaIndex ? photoKey : undefined} /></span>)}</div>}
           <div className="tour-media-count"><Clapperboard size={14} /><span>{current.type === "video" ? "Video" : "Photo"} {mediaIndex + 1} / {media.length}</span></div>
           {media.length > 1 && <div className="tour-media-arrows"><button aria-label="Previous property media" disabled={mediaIndex === 0} onClick={() => mediaStep(-1)}><ChevronLeft /></button><button aria-label="Next property media" disabled={mediaIndex === media.length - 1} onClick={() => mediaStep(1)}><ChevronRight /></button></div>}
