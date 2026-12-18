@@ -71,10 +71,12 @@ export function SocialAuth({ capabilities, mode = "signin", disabled, onSuccess,
   const [googleLoaded, setGoogleLoaded] = useState(false);
   const [appleBusy, setAppleBusy] = useState(false);
   const [previewMessage, setPreviewMessage] = useState("");
-  const googlePreview = isPreviewProvider(config.googleClientId, config.siteUrl);
+  // The backend publishes the live Google client, so enabling Google needs no website rebuild.
+  const googleClientId = capabilities?.mobile?.googleWebClientId || config.googleClientId;
+  const googlePreview = isPreviewProvider(googleClientId, config.siteUrl);
   const applePreview = isPreviewProvider(config.appleClientId, config.siteUrl);
   const action = mode === "link" ? "auth/link-social" : "auth/sign-in/social";
-  const googleReady = Boolean(capabilities?.providers.google && config.googleClientId);
+  const googleReady = Boolean(capabilities?.providers.google && googleClientId);
   const appleReady = Boolean(capabilities?.providers.apple && config.appleClientId);
 
   useEffect(() => {
@@ -85,7 +87,7 @@ export function SocialAuth({ capabilities, mode = "signin", disabled, onSuccess,
         const identity = window.google?.accounts?.id;
         if (cancelled || !googleHost.current || !identity) return;
         identity.initialize({
-          client_id: config.googleClientId,
+          client_id: googleClientId,
           callback: async response => {
             try {
               if (!response.credential) throw new Error("Google did not return a valid identity token.");
@@ -109,7 +111,7 @@ export function SocialAuth({ capabilities, mode = "signin", disabled, onSuccess,
       })
       .catch(cause => onError(providerMessage(cause, "Google")));
     return () => { cancelled = true; };
-  }, [action, disabled, googlePreview, googleReady, onError, onSuccess]);
+  }, [action, disabled, googleClientId, googlePreview, googleReady, onError, onSuccess]);
 
   async function apple() {
     if (!appleReady || appleBusy || disabled) return;

@@ -5,7 +5,7 @@ import { config } from "@/lib/config";
 import type { Property } from "@/types/property";
 
 export interface Consumer { id: string; name: string; email: string; phone: string; emailVerified: boolean; }
-export interface AccountCapabilities { accounts: boolean; providers: { google: boolean; apple: boolean }; sync: { saved: boolean; compare: boolean; recent: boolean; viewings: boolean; profile: boolean }; }
+export interface AccountCapabilities { accounts: boolean; providers: { google: boolean; apple: boolean }; mobile?: { googleWebClientId?: string }; sync: { saved: boolean; compare: boolean; recent: boolean; viewings: boolean; profile: boolean }; }
 interface SyncedState { saved: string[]; compare: string[]; recent: string[]; notifications: { viewingUpdates: boolean; searchAlerts: boolean }; }
 interface ConsumerContextValue { user: Consumer | null; loading: boolean; feedback: string; capabilities: AccountCapabilities | null; refresh: (force?: boolean) => Promise<void>; recordRecent: (id: string) => void; notifications: SyncedState["notifications"]; recent: string[]; signOut: (all?: boolean) => Promise<void>; viewings: LocalBooking[]; hasMoreViewings: boolean; refreshViewings: (append?: boolean) => Promise<void>; }
 const ConsumerContext = createContext<ConsumerContextValue | null>(null);

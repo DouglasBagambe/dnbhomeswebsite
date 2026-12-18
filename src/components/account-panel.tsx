@@ -45,7 +45,7 @@ export function AccountPanel() {
   }, [accountUser]);
 
   const hasCredential = useMemo(() => linked.some(item => item.providerId === "credential"), [linked]);
-  const socialReady = Boolean(account?.capabilities?.providers.google && config.googleClientId || account?.capabilities?.providers.apple && config.appleClientId);
+  const socialReady = Boolean(account?.capabilities?.providers.google && (account.capabilities.mobile?.googleWebClientId || config.googleClientId) || account?.capabilities?.providers.apple && config.appleClientId);
   const linkedProviders = useMemo(() => new Set(linked.map(item => item.providerId)), [linked]);
 
   function changeMode(next: Mode) { setMode(next); setError(""); setMessage(""); }
