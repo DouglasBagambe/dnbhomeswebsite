@@ -62,8 +62,9 @@ export function AccountPanel() {
     await perform(async () => {
       const values = Object.fromEntries(form);
       if (mode === "register") {
-        await accountAction("auth/sign-up/email", values);
+        const created = await accountAction("auth/sign-up/email", values);
         setEmail(String(values.email));
+        if (created?.data?.signedIn) { await account?.refresh(true); return; }
         setMode("verify");
         setMessage("We sent a six-digit verification code. It expires in 10 minutes.");
       } else if (mode === "signin") {

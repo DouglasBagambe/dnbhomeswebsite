@@ -25,18 +25,19 @@ async function proxy(request: Request, context: Context) {
   try {
     const upstream = await consumerRequest(auth ? `/auth/consumer/${action}` : `/consumer/${endpoint}${query}`, { method: request.method, body, headers: request.method === "GET" ? {} : { Origin: request.headers.get("origin")! } });
     const result = await upstream.json().catch(() => null) as Record<string, unknown> | null;
+    const token = upstream.headers.get("set-auth-token");
     if (!result) return NextResponse.json({ error: { message: "Accounts are temporarily unavailable. Please retry." } }, { status: 502 });
     const retry = upstream.status === 429 ? accountRetry(upstream.headers.get("retry-after")) : undefined;
     const safe = retry ? { error: { code: "RATE_LIMITED", message: retry.message } } : auth ? upstream.ok ? {
       data: {
         success: true,
+        signedIn: Boolean(token) || undefined,
         user: result.user && typeof result.user === "object" ? publicIdentity(result.user as Record<string, unknown>) : undefined,
         accounts: Array.isArray(result) ? result.map(item => ({ id: String((item as Record<string, unknown>).id ?? ""), providerId: String((item as Record<string, unknown>).providerId ?? "") })) : undefined,
       },
     } : { error: { message: result.message ?? (result.error as { message?: string } | undefined)?.message ?? "Check your details and try again.", code: result.code } } : result;
     const response = NextResponse.json(safe, { status: upstream.status, headers: { "Cache-Control": "no-store" } });
     if (retry?.retryAfter) response.headers.set("Retry-After", retry.retryAfter);
-    const token = upstream.headers.get("set-auth-token");
     if (token) response.cookies.set(consumerCookie, decodeURIComponent(token), { httpOnly: true, secure: request.headers.get("origin")?.startsWith("https://") === true, sameSite: "lax", path: "/", maxAge: 7 * 86400 });
     if (upstream.status === 401 || ["sign-out", "delete-user", "revoke-sessions"].includes(action) && upstream.ok) response.cookies.delete(consumerCookie);
     return response;
