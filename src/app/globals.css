@@ -136,6 +136,9 @@ h3 { font-size: 1.05rem; font-weight: 600; }
 .footer-links a:hover { color: #FFFFFF; }
 .footer-bottom { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 36px; margin-top: 52px; padding-top: 20px; border-top: 1px solid #26342d; color: #aebbb4; font-size: .78rem; }
 .footer-copyright { display: flex; flex-wrap: wrap; gap: 24px; }
+.footer-maker { color: inherit; opacity: .55; text-decoration: none; letter-spacing: .02em; transition: opacity .2s ease; }
+.footer-maker b { font-weight: 600; }
+.footer-maker:hover, .footer-maker:focus-visible { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
 .footer-legal { display: flex; gap: 20px; }
 .footer-legal a:hover { color: #f4f7f5; }
 .footer .brand { color: #F4F1E9; }
