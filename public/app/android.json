@@ -1,7 +1,7 @@
 {
-  "versionCode": 6,
-  "versionName": "1.2.1",
-  "url": "https://github.com/DouglasBagambe/dnbhomesfrontend/releases/download/v1.2.1/homes.apk",
-  "notes": "New look for Settings, About, Safety and Contact, a personal Account page, a sharper map icon and the real app version in Settings. Homes links now open in the app.",
+  "versionCode": 7,
+  "versionName": "1.2.2",
+  "url": "https://github.com/DouglasBagambe/dnbhomesfrontend/releases/download/v1.2.2/homes.apk",
+  "notes": "Homes now connects through homesapi.nilebitlabs.com.",
   "minVersionCode": 0
 }
