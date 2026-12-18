@@ -149,7 +149,7 @@ export function SocialAuth({ capabilities, mode = "signin", disabled, onSuccess,
     <div className="provider-icon-row">
       {googleReady && <div className="provider-option">
         {googlePreview ? <button type="button" className="provider-icon google" aria-label={googleLabel} title={googleLabel} disabled={disabled} onClick={() => setPreviewMessage("Google sign-in will be available at launch.")}>{googleMark}</button>
-          : <div className="provider-sdk-slot"><div ref={googleHost} aria-disabled={disabled || undefined} />{!googleLoaded && <span className="provider-loading-mark" aria-label="Google sign-in is loading">{googleMark}</span>}</div>}
+          : <div className={`provider-sdk-slot${googleLoaded ? " ready" : ""}`}><span className="provider-loading-mark" aria-label={googleLoaded ? undefined : "Google sign-in is loading"} aria-hidden={googleLoaded || undefined}>{googleMark}</span><div ref={googleHost} aria-disabled={disabled || undefined} /></div>}
         <span className="provider-name" aria-hidden="true">Google</span>
       </div>}
       {appleReady && <div className="provider-option">
