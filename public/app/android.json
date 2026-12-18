@@ -1,7 +1,7 @@
 {
-  "versionCode": 4,
-  "versionName": "1.1.0",
-  "url": "https://github.com/DouglasBagambe/dnbhomesfrontend/releases/download/v1.1.0/homes.apk",
-  "notes": "A fresh new look, a map of every home, Reels as its own tab and one-tap WhatsApp.",
+  "versionCode": 5,
+  "versionName": "1.2.0",
+  "url": "https://github.com/DouglasBagambe/dnbhomesfrontend/releases/download/v1.2.0/homes.apk",
+  "notes": "Reels now include every home, with clips that play back to back and photo posts that auto-play. Email sign-up gets you in straight away.",
   "minVersionCode": 0
 }
