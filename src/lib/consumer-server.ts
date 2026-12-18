@@ -21,7 +21,8 @@ export async function consumerRequest(path: string, init: RequestInit = {}, toke
 }
 export function sameOrigin(request: Request) {
   const allowed = [new URL(config.siteUrl).origin];
-  for(const host of [process.env.VERCEL_URL,process.env.VERCEL_PROJECT_PRODUCTION_URL]) if(host) allowed.push(`https://${host}`);
+  // The host the browser actually reached, so custom domains work without a rebuild.
+  for(const host of [process.env.VERCEL_URL,process.env.VERCEL_PROJECT_PRODUCTION_URL,request.headers.get("host")]) if(host) allowed.push(`https://${host}`);
   return allowed.includes(request.headers.get("origin") ?? "") && request.headers.get("sec-fetch-site") !== "cross-site";
 }
 export function publicIdentity(value: Record<string, unknown>) {
