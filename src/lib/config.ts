@@ -13,7 +13,9 @@ export const config = {
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://dnbhomes.com",
   ),
   mapboxToken: process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "",
-  androidAppUrl: process.env.NEXT_PUBLIC_ANDROID_APP_URL ?? "",
+  androidAppUrl:
+    process.env.NEXT_PUBLIC_ANDROID_APP_URL ||
+    "https://github.com/DouglasBagambe/dnbhomesfrontend/releases/latest/download/homes.apk",
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "douglasbagambe4@gmail.com",
   contactPhone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "+256747877740",
   googleClientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "",

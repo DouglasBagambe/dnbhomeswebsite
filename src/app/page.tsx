@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { BrandMark } from "@/components/brand";
 import { PropertyImage } from "@/components/property-image";
 import Link from "next/link";
@@ -34,6 +35,8 @@ const safe = async (query: Parameters<typeof getProperties>[0]): Promise<Propert
 
 
 export default async function HomePage() {
+  // Retry availability on each request instead of prerendering an outage fallback.
+  await connection();
   const [featured, popular, latest] = await Promise.all([
     safe({ featured: "true", limit: 8 }), safe({ sort: "popular", limit: 8 }), safe({ sort: "newest", limit: 12 }),
   ]);
