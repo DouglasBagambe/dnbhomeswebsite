@@ -26,7 +26,7 @@ export const config = {
     process.env.NEXT_PUBLIC_ANDROID_APP_URL ||
     "https://github.com/DouglasBagambe/dnbhomesfrontend/releases/latest/download/homes.apk",
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "douglasbagambe4@gmail.com",
-  contactPhone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "+256747877740",
+  contactPhone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "+256709488468",
   googleClientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "",
   appleClientId: process.env.NEXT_PUBLIC_APPLE_CLIENT_ID ?? "",
 } as const;
