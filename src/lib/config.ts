@@ -1,11 +1,11 @@
 const trimSlash = (value: string) => value.replace(/\/+$/, "");
 
-// homes-api.nilebitlabs.com was retired; send it to the live backend until the env is updated.
-const RETIRED_API_HOST = "homes-api.nilebitlabs.com";
+// Retired API hosts; send them to the live backend until the env is updated.
+const RETIRED_API_HOSTS = new Set(["homes-api.nilebitlabs.com", "dnbhomesbackend-dc6g.onrender.com"]);
 const LIVE_API = "https://dnbhomesbackend-r8jx.onrender.com/api/v1";
 export const resolveApiBase = (raw: string) => {
   const value = trimSlash(raw);
-  try { if (new URL(value).hostname === RETIRED_API_HOST) return LIVE_API; } catch {}
+  try { if (RETIRED_API_HOSTS.has(new URL(value).hostname)) return LIVE_API; } catch {}
   return value;
 };
 
